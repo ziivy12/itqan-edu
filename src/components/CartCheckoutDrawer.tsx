@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import {
   Check,
   CheckCircle2,
@@ -7,6 +8,8 @@ import {
   ExternalLink,
   Landmark,
   MessageCircle,
+  Minus,
+  Plus,
   ShoppingBag,
   Trash2,
   X,
@@ -20,6 +23,7 @@ import type {
   StoreProfile,
 } from '../types.ts'
 import { buildWhatsAppUrl, formatOMR, makeOrderCode, roundOMR, uid } from '../utils/format.ts'
+import { AnimatedNumber } from './HorizonMotion.tsx'
 
 interface CartCheckoutDrawerProps {
   open: boolean
@@ -28,6 +32,7 @@ interface CartCheckoutDrawerProps {
   products: Product[]
   profile: StoreProfile
   lang: Lang
+  onUpdateQty: (productId: string, delta: number) => void
   onRemoveItem: (productId: string) => void
   onClearCart: () => void
   onCompleteOrder: (order: OrderRecord) => void
@@ -40,6 +45,7 @@ export function CartCheckoutDrawer({
   products,
   profile,
   lang,
+  onUpdateQty,
   onRemoveItem,
   onClearCart,
   onCompleteOrder,
@@ -130,7 +136,10 @@ export function CartCheckoutDrawer({
       aria-label={ar ? 'سلة المشتريات وإتمام الطلب' : 'Cart & Checkout'}
       onClick={handleCloseReset}
     >
-      <div
+      <motion.div
+        initial={{ x: ar ? -60 : 60, opacity: 0.7 }}
+        animate={{ x: 0, opacity: 1 }}
+        transition={{ duration: 0.22, ease: 'easeOut' }}
         className="w-full max-w-md bg-white h-full overflow-y-auto shadow-float border-s border-slate-200 p-5 sm:p-6 flex flex-col justify-between gap-5"
         onClick={(e) => e.stopPropagation()}
       >
@@ -242,7 +251,7 @@ export function CartCheckoutDrawer({
             </div>
           ) : (
             <>
-              {/* Cart Items */}
+              {/* Cart Items with Quantity Controls */}
               <div className="space-y-2.5">
                 {items.map(({ product, qty }) => (
                   <div
@@ -259,6 +268,25 @@ export function CartCheckoutDrawer({
                           {formatOMR(product.price * qty, lang, 3)}
                         </span>
                       </p>
+                      <div className="inline-flex items-center gap-1.5 mt-2">
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty(product.id, -1)}
+                          className="w-6 h-6 rounded-md border border-slate-300 bg-white flex items-center justify-center text-ink hover:bg-slate-50 cursor-pointer"
+                          aria-label={ar ? 'إنقاص الكمية' : 'Decrease quantity'}
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="font-latin text-xs font-bold w-5 text-center">{qty}</span>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty(product.id, 1)}
+                          className="w-6 h-6 rounded-md border border-slate-300 bg-white flex items-center justify-center text-ink hover:bg-slate-50 cursor-pointer"
+                          aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'}
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -303,7 +331,14 @@ export function CartCheckoutDrawer({
                 )}
                 <div className="flex justify-between text-ink font-bold pt-2 border-t border-slate-200 text-base">
                   <dt>{ar ? 'الإجمالي النهائي' : 'Total'}</dt>
-                  <dd className="font-latin text-brand-800">{formatOMR(grandTotal, lang, 3)}</dd>
+                  <dd className="text-brand-800">
+                    <AnimatedNumber
+                      value={grandTotal}
+                      decimals={3}
+                      prefix={ar ? '' : 'OMR '}
+                      suffix={ar ? ' ر.ع' : ''}
+                    />
+                  </dd>
                 </div>
               </dl>
 
@@ -396,7 +431,7 @@ export function CartCheckoutDrawer({
             </>
           )}
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'itqan-edu-v1'
+const CACHE_NAME = 'itqan-edu-v2'
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png']
 
 self.addEventListener('install', (event) => {

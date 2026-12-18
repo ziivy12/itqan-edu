@@ -3,37 +3,62 @@ import { Calendar, Check, CheckCircle2, Clock, MessageCircle, Users } from 'luci
 import { TUTORING_PACKAGES } from '../data/catalog.ts'
 import type { ItqanState, OrderRecord } from '../types.ts'
 import { buildWhatsAppUrl, formatOMR, makeOrderCode, uid } from '../utils/format.ts'
+import { TiltCard } from './HorizonMotion.tsx'
 
 interface TutoringViewProps {
   state: ItqanState
   onCreateBooking: (order: OrderRecord) => void
 }
 
-const GRADES = ['الصف 5', 'الصف 6', 'الصف 7', 'الصف 8', 'الصف 9', 'الصف 10', 'الصف 11', 'الصف 12 (دبلوم)']
-const TIME_SLOTS = ['4:30 مساءً', '6:00 مساءً', '7:30 مساءً', '9:00 مساءً']
-const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'السبت']
+const GRADES = [
+  { ar: 'الصف 5', en: 'Grade 5' },
+  { ar: 'الصف 6', en: 'Grade 6' },
+  { ar: 'الصف 7', en: 'Grade 7' },
+  { ar: 'الصف 8', en: 'Grade 8' },
+  { ar: 'الصف 9', en: 'Grade 9' },
+  { ar: 'الصف 10', en: 'Grade 10' },
+  { ar: 'الصف 11', en: 'Grade 11' },
+  { ar: 'الصف 12 (دبلوم)', en: 'Grade 12 (Diploma)' },
+]
+const TIME_SLOTS = [
+  { ar: '4:30 مساءً', en: '4:30 PM' },
+  { ar: '6:00 مساءً', en: '6:00 PM' },
+  { ar: '7:30 مساءً', en: '7:30 PM' },
+  { ar: '9:00 مساءً', en: '9:00 PM' },
+]
+const DAYS = [
+  { ar: 'الأحد', en: 'Sun' },
+  { ar: 'الاثنين', en: 'Mon' },
+  { ar: 'الثلاثاء', en: 'Tue' },
+  { ar: 'الأربعاء', en: 'Wed' },
+  { ar: 'الخميس', en: 'Thu' },
+  { ar: 'السبت', en: 'Sat' },
+]
 
 export function TutoringView({ state, onCreateBooking }: TutoringViewProps) {
   const ar = state.lang === 'ar'
   const [selectedPkgId, setSelectedPkgId] = useState(TUTORING_PACKAGES[0].id)
   const [studentName, setStudentName] = useState('')
   const [phone, setPhone] = useState('')
-  const [grade, setGrade] = useState(GRADES[7])
+  const [gradeIdx, setGradeIdx] = useState(7)
   const [subject, setSubject] = useState('')
-  const [selectedDay, setSelectedDay] = useState(DAYS[1])
-  const [selectedSlot, setSelectedSlot] = useState(TIME_SLOTS[1])
+  const [dayIdx, setDayIdx] = useState(1)
+  const [slotIdx, setSlotIdx] = useState(1)
   const [confirmed, setConfirmed] = useState<OrderRecord | null>(null)
 
   const activePkg = TUTORING_PACKAGES.find((p) => p.id === selectedPkgId) ?? TUTORING_PACKAGES[0]
+  const gradeLabel = ar ? GRADES[gradeIdx].ar : GRADES[gradeIdx].en
+  const dayLabel = ar ? DAYS[dayIdx].ar : DAYS[dayIdx].en
+  const slotLabel = ar ? TIME_SLOTS[slotIdx].ar : TIME_SLOTS[slotIdx].en
 
   function handleBook(e: React.FormEvent) {
     e.preventDefault()
     if (!studentName.trim() || !phone.trim()) return
 
     const code = makeOrderCode()
-    const summary = `${ar ? activePkg.titleAr : activePkg.titleEn} — ${grade}${
+    const summary = `${ar ? activePkg.titleAr : activePkg.titleEn} — ${gradeLabel}${
       subject.trim() ? ` (${subject.trim()})` : ''
-    } — ${selectedDay} ${selectedSlot}`
+    } — ${dayLabel} ${slotLabel}`
 
     const record: OrderRecord = {
       id: uid('ord'),
@@ -66,58 +91,59 @@ export function TutoringView({ state, onCreateBooking }: TutoringViewProps) {
           </p>
         </div>
 
-        {/* 3 Tutoring Packages */}
+        {/* 3 Tutoring Packages with Tilt */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {TUTORING_PACKAGES.map((pkg) => {
             const active = pkg.id === selectedPkgId
             return (
-              <button
-                key={pkg.id}
-                type="button"
-                onClick={() => {
-                  setSelectedPkgId(pkg.id)
-                  setConfirmed(null)
-                }}
-                className={`text-start rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ${
-                  active
-                    ? 'border-brand-700 bg-brand-50/60 shadow-xs'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
-                }`}
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                        active ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-700'
-                      }`}
-                    >
-                      {ar ? pkg.badgeAr : pkg.badgeEn}
-                    </span>
-                    <Users className="w-4 h-4 text-brand-600" />
+              <TiltCard key={pkg.id} className="rounded-2xl">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPkgId(pkg.id)
+                    setConfirmed(null)
+                  }}
+                  className={`w-full h-full text-start rounded-2xl border p-5 flex flex-col justify-between gap-4 transition-all cursor-pointer ${
+                    active
+                      ? 'border-brand-700 bg-brand-50/70 shadow-xs'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                          active ? 'bg-brand-700 text-white' : 'bg-slate-100 text-slate-700'
+                        }`}
+                      >
+                        {ar ? pkg.badgeAr : pkg.badgeEn}
+                      </span>
+                      <Users className="w-4 h-4 text-brand-600" />
+                    </div>
+
+                    <h2 className="text-base font-bold text-ink">{ar ? pkg.titleAr : pkg.titleEn}</h2>
+                    <p className="text-xs text-ink-soft leading-relaxed">
+                      {ar ? pkg.descAr : pkg.descEn}
+                    </p>
+
+                    <ul className="space-y-1.5 pt-1">
+                      {(ar ? pkg.featuresAr : pkg.featuresEn).map((feat, i) => (
+                        <li key={i} className="flex items-start gap-2 text-xs text-slate-600">
+                          <Check className="w-3.5 h-3.5 text-brand-600 shrink-0 mt-0.5" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
 
-                  <h2 className="text-base font-bold text-ink">{ar ? pkg.titleAr : pkg.titleEn}</h2>
-                  <p className="text-xs text-ink-soft leading-relaxed">
-                    {ar ? pkg.descAr : pkg.descEn}
-                  </p>
-
-                  <ul className="space-y-1.5 pt-1">
-                    {(ar ? pkg.featuresAr : pkg.featuresEn).map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs text-slate-600">
-                        <Check className="w-3.5 h-3.5 text-brand-600 shrink-0 mt-0.5" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-3 border-t border-slate-200/80 flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold font-latin text-brand-800">
-                    {pkg.price.toFixed(3)}
-                  </span>
-                  <span className="text-xs text-slate-500">{ar ? pkg.unitAr : pkg.unitEn}</span>
-                </div>
-              </button>
+                  <div className="pt-3 border-t border-slate-200/80 flex items-baseline gap-1.5">
+                    <span className="text-2xl font-bold font-latin text-brand-800">
+                      {pkg.price.toFixed(3)}
+                    </span>
+                    <span className="text-xs text-slate-500">{ar ? pkg.unitAr : pkg.unitEn}</span>
+                  </div>
+                </button>
+              </TiltCard>
             )
           })}
         </div>
@@ -201,13 +227,13 @@ export function TutoringView({ state, onCreateBooking }: TutoringViewProps) {
                     {ar ? 'الصف الدراسي' : 'Grade'}
                   </label>
                   <select
-                    value={grade}
-                    onChange={(e) => setGrade(e.target.value)}
+                    value={gradeIdx}
+                    onChange={(e) => setGradeIdx(Number(e.target.value))}
                     className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-ink"
                   >
-                    {GRADES.map((g) => (
-                      <option key={g} value={g}>
-                        {g}
+                    {GRADES.map((g, i) => (
+                      <option key={g.en} value={i}>
+                        {ar ? g.ar : g.en}
                       </option>
                     ))}
                   </select>
@@ -232,18 +258,18 @@ export function TutoringView({ state, onCreateBooking }: TutoringViewProps) {
                   <span>{ar ? 'اليوم المفضل' : 'Preferred Day'}</span>
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {DAYS.map((d) => (
+                  {DAYS.map((d, idx) => (
                     <button
-                      key={d}
+                      key={d.en}
                       type="button"
-                      onClick={() => setSelectedDay(d)}
-                      className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                        selectedDay === d
+                      onClick={() => setDayIdx(idx)}
+                      className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                        dayIdx === idx
                           ? 'border-brand-700 bg-brand-50 text-brand-800'
                           : 'border-slate-200 bg-white text-ink-soft'
                       }`}
                     >
-                      {d}
+                      {ar ? d.ar : d.en}
                     </button>
                   ))}
                 </div>
@@ -255,18 +281,18 @@ export function TutoringView({ state, onCreateBooking }: TutoringViewProps) {
                   <span>{ar ? 'الوقت المسائي (بتوقيت مسقط)' : 'Evening Slot (Muscat Time)'}</span>
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {TIME_SLOTS.map((slot) => (
+                  {TIME_SLOTS.map((slot, idx) => (
                     <button
-                      key={slot}
+                      key={slot.en}
                       type="button"
-                      onClick={() => setSelectedSlot(slot)}
-                      className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                        selectedSlot === slot
+                      onClick={() => setSlotIdx(idx)}
+                      className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
+                        slotIdx === idx
                           ? 'border-brand-700 bg-brand-50 text-brand-800'
                           : 'border-slate-200 bg-white text-ink-soft'
                       }`}
                     >
-                      {slot}
+                      {ar ? slot.ar : slot.en}
                     </button>
                   ))}
                 </div>
@@ -279,18 +305,18 @@ export function TutoringView({ state, onCreateBooking }: TutoringViewProps) {
                   {ar ? 'ملخص الحجز' : 'Booking Summary'}
                 </h3>
                 <dl className="space-y-2 text-xs">
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <dt className="text-slate-600">{ar ? 'الباقة:' : 'Package:'}</dt>
-                    <dd className="font-bold text-ink">{ar ? activePkg.titleAr : activePkg.titleEn}</dd>
+                    <dd className="font-bold text-ink text-end">{ar ? activePkg.titleAr : activePkg.titleEn}</dd>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <dt className="text-slate-600">{ar ? 'الصف:' : 'Grade:'}</dt>
-                    <dd className="font-semibold text-ink">{grade}</dd>
+                    <dd className="font-semibold text-ink">{gradeLabel}</dd>
                   </div>
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-2">
                     <dt className="text-slate-600">{ar ? 'الموعد:' : 'Slot:'}</dt>
                     <dd className="font-semibold text-ink">
-                      {selectedDay} • {selectedSlot}
+                      {dayLabel} • {slotLabel}
                     </dd>
                   </div>
                   <div className="flex justify-between pt-2 border-t border-brand-200 text-sm">

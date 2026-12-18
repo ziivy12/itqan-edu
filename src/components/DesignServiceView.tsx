@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CheckCircle2, FileSpreadsheet, MessageCircle, Presentation, Sparkles } from 'lucide-react'
 import type { ItqanState, OrderRecord } from '../types.ts'
 import { buildWhatsAppUrl, formatOMR, makeOrderCode, roundOMR, uid } from '../utils/format.ts'
+import { AnimatedNumber } from './HorizonMotion.tsx'
 
 interface DesignServiceViewProps {
   state: ItqanState
@@ -104,9 +105,10 @@ export function DesignServiceView({ state, onCreateOrder }: DesignServiceViewPro
     if (!clientName.trim() || !clientPhone.trim() || !topic.trim()) return
 
     const code = makeOrderCode()
+    const urgentTag = urgent24h ? (ar ? ' [تسليم 24 ساعة]' : ' [24h Express]') : ''
     const summary = `${ar ? currentService.titleAr : currentService.titleEn} (${units} ${
       ar ? currentService.unitAr : currentService.unitEn
-    }) — ${topic.trim()}${urgent24h ? ' [تسليم 24 ساعة]' : ''}`
+    }) — ${topic.trim()}${urgentTag}`
 
     const record: OrderRecord = {
       id: uid('ord'),
@@ -141,7 +143,6 @@ export function DesignServiceView({ state, onCreateOrder }: DesignServiceViewPro
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-5">
-            {/* Service Type Selector */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {SERVICE_TYPES.map((s) => {
                 const active = s.id === kind
@@ -176,7 +177,6 @@ export function DesignServiceView({ state, onCreateOrder }: DesignServiceViewPro
               })}
             </div>
 
-            {/* Unit Slider */}
             <div className="rounded-xl border border-slate-200 bg-canvas p-4">
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-semibold text-ink-soft">
@@ -197,7 +197,6 @@ export function DesignServiceView({ state, onCreateOrder }: DesignServiceViewPro
               />
             </div>
 
-            {/* Add-ons */}
             <div className="space-y-2.5">
               <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 cursor-pointer">
                 <span className="text-xs sm:text-sm font-medium text-ink">
@@ -247,7 +246,7 @@ export function DesignServiceView({ state, onCreateOrder }: DesignServiceViewPro
           </div>
 
           {/* Live Quote & Order Box */}
-          <div className="lg:col-span-5 rounded-2xl border border-brand-200 bg-brand-50/50 p-5 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-5 rounded-2xl border border-brand-200 bg-gradient-to-b from-brand-50/80 to-white p-5 flex flex-col justify-between gap-4">
             {confirmed ? (
               <div className="text-center space-y-4 my-auto py-4">
                 <div className="w-11 h-11 rounded-2xl bg-white border border-brand-200 text-brand-700 flex items-center justify-center mx-auto">
@@ -289,8 +288,13 @@ export function DesignServiceView({ state, onCreateOrder }: DesignServiceViewPro
                     <Sparkles className="w-4 h-4 text-brand-700" />
                     {ar ? 'التسعيرة الفورية' : 'Instant Quote'}
                   </span>
-                  <span className="text-2xl font-bold font-latin text-brand-800">
-                    {formatOMR(quoteOMR, state.lang, 3)}
+                  <span className="text-2xl font-bold text-brand-800">
+                    <AnimatedNumber
+                      value={quoteOMR}
+                      decimals={3}
+                      prefix={ar ? '' : 'OMR '}
+                      suffix={ar ? ' ر.ع' : ''}
+                    />
                   </span>
                 </div>
 

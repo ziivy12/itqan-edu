@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   BookOpen,
   Calculator,
@@ -12,6 +13,7 @@ import {
 import { CartCheckoutDrawer } from './components/CartCheckoutDrawer.tsx'
 import { DesignServiceView } from './components/DesignServiceView.tsx'
 import { FreeToolsView } from './components/FreeToolsView.tsx'
+import { CelebrationBurst, HorizonBackdrop } from './components/HorizonMotion.tsx'
 import { LogoMark } from './components/LogoMark.tsx'
 import { OwnerStudioView } from './components/OwnerStudioView.tsx'
 import { PwaInstallModal, type BeforeInstallPromptEvent } from './components/PwaInstallModal.tsx'
@@ -82,6 +84,8 @@ export default function App() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isStandalone, setIsStandalone] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [burstKey, setBurstKey] = useState(0)
+  const toastTimerRef = useRef<number | null>(null)
 
   const ar = state.lang === 'ar'
   const cartCount = cart.reduce((acc, c) => acc + c.qty, 0)
@@ -114,8 +118,16 @@ export default function App() {
   }, [])
 
   function notify(msg: string) {
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current)
     setToast(msg)
-    window.setTimeout(() => setToast(null), 2600)
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null)
+      toastTimerRef.current = null
+    }, 2800)
+  }
+
+  function celebrate() {
+    setBurstKey((k) => k + 1)
   }
 
   async function handleNativeInstall() {
@@ -129,10 +141,20 @@ export default function App() {
   function handleAddToCart(product: Product) {
     setCart((prev) => {
       const exists = prev.find((c) => c.productId === product.id)
-      if (exists) return prev
+      if (exists) {
+        return prev.map((c) => (c.productId === product.id ? { ...c, qty: c.qty + 1 } : c))
+      }
       return [...prev, { productId: product.id, qty: 1 }]
     })
     notify(ar ? 'تمت الإضافة إلى السلة' : 'Added to cart')
+  }
+
+  function handleUpdateCartQty(productId: string, delta: number) {
+    setCart((prev) =>
+      prev
+        .map((c) => (c.productId === productId ? { ...c, qty: c.qty + delta } : c))
+        .filter((c) => c.qty > 0),
+    )
   }
 
   function handleRemoveFromCart(productId: string) {
@@ -144,6 +166,7 @@ export default function App() {
       ...prev,
       orders: [order, ...prev.orders],
     }))
+    celebrate()
     notify(ar ? `تم تسجيل الطلب (${order.code}) بنجاح` : `Order ${order.code} recorded`)
   }
 
@@ -153,6 +176,7 @@ export default function App() {
 
   function handleAddProduct(product: Product) {
     setState((prev) => ({ ...prev, products: [product, ...prev.products] }))
+    celebrate()
     notify(ar ? 'تمت إضافة المنتج الجديد للمتجر' : 'Product added to store')
   }
 
@@ -181,9 +205,26 @@ export default function App() {
     }))
   }
 
+  function handleDeleteOrder(id: string) {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.filter((o) => o.id !== id),
+    }))
+    notify(ar ? 'تم حذف الطلب' : 'Order deleted')
+  }
+
+  function handleClearSampleOrders() {
+    setState((prev) => ({
+      ...prev,
+      orders: prev.orders.filter((o) => !o.id.startsWith('ord-sample')),
+    }))
+    notify(ar ? 'تم مسح الطلبات التجريبية' : 'Sample orders cleared')
+  }
+
   function handleTogglePlaybookStep(stepId: string) {
     setState((prev) => {
       const has = prev.completedPlaybookIds.includes(stepId)
+      if (!has) celebrate()
       return {
         ...prev,
         completedPlaybookIds: has
@@ -202,9 +243,12 @@ export default function App() {
   ]
 
   return (
-    <div className="min-h-dvh flex flex-col bg-canvas text-ink">
+    <div className="min-h-dvh flex flex-col text-ink relative isolate">
+      <HorizonBackdrop />
+      <CelebrationBurst burstKey={burstKey} />
+
       {/* Sticky Top Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 pt-safe no-print">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90 pt-safe no-print">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <LogoMark className="w-9 h-9 shrink-0" />
@@ -252,18 +296,23 @@ export default function App() {
               <ShoppingBag className="w-4 h-4" />
               <span className="hidden sm:inline">{ar ? 'السلة' : 'Cart'}</span>
               {cartCount > 0 && (
-                <span className="font-latin font-bold bg-white text-accent-600 rounded-full min-w-5 h-5 px-1 flex items-center justify-center text-[11px]">
+                <motion.span
+                  key={cartCount}
+                  initial={{ scale: 0.7 }}
+                  animate={{ scale: 1 }}
+                  className="font-latin font-bold bg-white text-accent-600 rounded-full min-w-5 h-5 px-1 flex items-center justify-center text-[11px]"
+                >
                   {cartCount}
-                </span>
+                </motion.span>
               )}
             </button>
           </div>
         </div>
 
-        {/* Desktop Underline Navigation */}
+        {/* Desktop Animated Underline Navigation */}
         <nav
           aria-label={ar ? 'التنقل الرئيسي' : 'Primary Navigation'}
-          className="hidden md:block border-t border-slate-100 bg-white"
+          className="hidden md:block border-t border-slate-100 bg-white/95"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1">
             {navItems.map((item) => {
@@ -275,14 +324,19 @@ export default function App() {
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
-                    active
-                      ? 'border-brand-700 text-brand-700 bg-brand-50/40'
-                      : 'border-transparent text-slate-600 hover:text-ink hover:bg-slate-50'
+                  className={`relative inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+                    active ? 'text-brand-700' : 'text-slate-600 hover:text-ink'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
                   <span>{ar ? item.labelAr : item.labelEn}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="itqan-desktop-tab"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute bottom-0 inset-x-2 h-0.5 rounded-full bg-brand-700"
+                    />
+                  )}
                 </button>
               )
             })}
@@ -290,44 +344,57 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Main Content */}
+      {/* Main Content with Smooth Animated View Transitions */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-24 md:pb-12">
-        {activeTab === 'store' && (
-          <StoreView
-            state={state}
-            cart={cart}
-            onAddToCart={handleAddToCart}
-            onOpenCart={() => setCartOpen(true)}
-            onNavigate={setActiveTab}
-          />
-        )}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            {activeTab === 'store' && (
+              <StoreView
+                state={state}
+                cart={cart}
+                onAddToCart={handleAddToCart}
+                onOpenCart={() => setCartOpen(true)}
+                onNavigate={setActiveTab}
+              />
+            )}
 
-        {activeTab === 'tutoring' && (
-          <TutoringView state={state} onCreateBooking={handleRecordOrder} />
-        )}
+            {activeTab === 'tutoring' && (
+              <TutoringView state={state} onCreateBooking={handleRecordOrder} />
+            )}
 
-        {activeTab === 'design' && (
-          <DesignServiceView state={state} onCreateOrder={handleRecordOrder} />
-        )}
+            {activeTab === 'design' && (
+              <DesignServiceView state={state} onCreateOrder={handleRecordOrder} />
+            )}
 
-        {activeTab === 'tools' && <FreeToolsView state={state} onNavigate={setActiveTab} />}
+            {activeTab === 'tools' && <FreeToolsView state={state} onNavigate={setActiveTab} />}
 
-        {activeTab === 'owner' && (
-          <OwnerStudioView
-            state={state}
-            onUpdateProfile={handleUpdateProfile}
-            onAddProduct={handleAddProduct}
-            onToggleProduct={handleToggleProduct}
-            onUpdateProductPrice={handleUpdateProductPrice}
-            onDeleteProduct={handleDeleteProduct}
-            onUpdateOrderStatus={handleUpdateOrderStatus}
-            onTogglePlaybookStep={handleTogglePlaybookStep}
-          />
-        )}
+            {activeTab === 'owner' && (
+              <OwnerStudioView
+                state={state}
+                onUpdateProfile={handleUpdateProfile}
+                onAddProduct={handleAddProduct}
+                onToggleProduct={handleToggleProduct}
+                onUpdateProductPrice={handleUpdateProductPrice}
+                onDeleteProduct={handleDeleteProduct}
+                onAddManualSale={handleRecordOrder}
+                onUpdateOrderStatus={handleUpdateOrderStatus}
+                onDeleteOrder={handleDeleteOrder}
+                onClearSampleOrders={handleClearSampleOrders}
+                onTogglePlaybookStep={handleTogglePlaybookStep}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* Desktop Footer */}
-      <footer className="hidden md:block border-t border-slate-200 bg-white mt-auto no-print">
+      <footer className="hidden md:block border-t border-slate-200 bg-white/95 mt-auto no-print">
         <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2.5">
             <LogoMark className="w-6 h-6" />
@@ -378,7 +445,7 @@ export default function App() {
                   active ? 'text-brand-700' : 'text-slate-500'
                 }`}
               >
-                <span className={`px-3 py-1 rounded-full ${active ? 'bg-brand-50 text-brand-700' : ''}`}>
+                <span className={`px-3 py-1 rounded-full transition-colors ${active ? 'bg-brand-50 text-brand-700' : ''}`}>
                   <Icon className="w-4 h-4" />
                 </span>
                 <span className="truncate max-w-full px-1">
@@ -398,6 +465,7 @@ export default function App() {
         products={state.products}
         profile={state.profile}
         lang={state.lang}
+        onUpdateQty={handleUpdateCartQty}
         onRemoveItem={handleRemoveFromCart}
         onClearCart={() => setCart([])}
         onCompleteOrder={handleRecordOrder}
@@ -413,15 +481,22 @@ export default function App() {
         onInstallNative={handleNativeInstall}
       />
 
-      {/* Toast */}
-      {toast && (
-        <div
-          role="status"
-          className="fixed top-20 start-1/2 -translate-x-1/2 z-50 rounded-xl bg-ink text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-float max-w-[90vw] text-center"
-        >
-          {toast}
-        </div>
-      )}
+      {/* Centered RTL-Safe Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            className="fixed top-20 inset-x-4 z-50 flex justify-center pointer-events-none"
+          >
+            <div className="pointer-events-auto rounded-xl bg-ink text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-float max-w-md text-center">
+              {toast}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
