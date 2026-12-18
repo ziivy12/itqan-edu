@@ -1,9 +1,7 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   ITQAN EDU — Horizon Product Design System (v2 Living Edition)
-   Light, calm, trustworthy. Deep Sapphire-Indigo brand + Warm Amber-Coral action.
-   Architectural academic drafting grid + soft light horizon washes.
+   ITQAN EDU — Editorial Atelier Edition (Horizon + Emil Design Eng + Mobile Native)
    ========================================================================== */
 @theme static {
   --color-brand-50: #eff5fc;
@@ -14,9 +12,9 @@
   --color-brand-500: #3576c8;
   --color-brand-600: #245ea8;
   --color-brand-700: #1d4e89;
-  --color-brand-800: #1b4170;
-  --color-brand-900: #19375c;
-  --color-brand-950: #10233c;
+  --color-brand-800: #173d6c;
+  --color-brand-900: #122f54;
+  --color-brand-950: #0c1f39;
 
   --color-accent-50: #fff5f0;
   --color-accent-100: #ffe6d9;
@@ -29,21 +27,23 @@
 
   --color-ink: #0b1f33;
   --color-ink-soft: #3c4f63;
-  --color-canvas: #f4f7fb;
+  --color-canvas: #f1f5fb;
 
   --font-sans: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
   --font-latin: 'Inter', 'IBM Plex Sans Arabic', system-ui, sans-serif;
 
-  --shadow-card: 0 1px 2px rgba(11, 31, 51, 0.04), 0 2px 6px rgba(11, 31, 51, 0.05);
-  --shadow-raised: 0 8px 20px -4px rgba(11, 31, 51, 0.09), 0 3px 6px -2px rgba(11, 31, 51, 0.05);
-  --shadow-float: 0 18px 40px -12px rgba(11, 31, 51, 0.18);
+  --shadow-card: 0 2px 10px rgba(11, 31, 51, 0.05);
+  --shadow-raised: 0 14px 30px -10px rgba(11, 31, 51, 0.12);
+  --shadow-float: 0 22px 46px -14px rgba(11, 31, 51, 0.22);
+}
+
+:root {
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
-  :root {
-    color-scheme: light;
-  }
-
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
@@ -51,6 +51,8 @@
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
   }
 
   html[lang='en'] {
@@ -59,45 +61,45 @@
 
   body {
     overflow-x: hidden;
-    overscroll-behavior-y: contain;
-    background-color: var(--color-canvas);
-    min-height: 100vh;
+    overscroll-behavior: none;
+    background-color: transparent;
     min-height: 100dvh;
   }
 
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-brand-500);
+    outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
   }
 }
 
-/* Tactile Architectural Canvas Texture (Horizon light depth) */
-.horizon-grid-bg {
-  background-image:
-    radial-gradient(circle at 14% 0%, rgba(29, 78, 137, 0.1) 0%, transparent 44%),
-    radial-gradient(circle at 86% 6%, rgba(224, 99, 43, 0.085) 0%, transparent 40%),
-    linear-gradient(to right, rgba(29, 78, 137, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(29, 78, 137, 0.045) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
-}
-
 .surface {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  border: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(203, 213, 225, 0.8);
   border-radius: 1rem;
   box-shadow: var(--shadow-card);
 }
 
-.surface-hover {
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
-}
-.surface-hover:hover {
-  border-color: #cbd5e1;
-  box-shadow: var(--shadow-raised);
+/* Deep Royal Sapphire Editorial Spotlight Surface */
+.atelier-spotlight {
+  background: linear-gradient(135deg, #13335c 0%, #1d4e89 58%, #102849 100%);
+  color: #ffffff;
+  border-radius: 1.25rem;
+  box-shadow: 0 22px 44px -16px rgba(18, 47, 84, 0.45);
 }
 
 .btn-primary {
@@ -109,14 +111,11 @@
   background: var(--color-accent-500);
   color: #ffffff;
   font-weight: 600;
-  transition: background-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
   cursor: pointer;
 }
-.btn-primary:hover {
-  background: var(--color-accent-600);
-}
 .btn-primary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .btn-brand {
@@ -128,14 +127,11 @@
   background: var(--color-brand-700);
   color: #ffffff;
   font-weight: 600;
-  transition: background-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
   cursor: pointer;
 }
-.btn-brand:hover {
-  background: var(--color-brand-800);
-}
 .btn-brand:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .btn-secondary {
@@ -144,22 +140,35 @@
   justify-content: center;
   gap: 0.5rem;
   border-radius: 0.625rem;
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.92);
   color: var(--color-ink);
   border: 1px solid #cbd5e1;
   font-weight: 600;
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease,
-    transform 0.12s ease;
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    transform 120ms var(--ease-out);
   cursor: pointer;
 }
-.btn-secondary:hover {
-  border-color: var(--color-brand-500);
-  background: var(--color-brand-50);
-}
 .btn-secondary:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--color-accent-600);
+  }
+  .btn-brand:hover {
+    background: var(--color-brand-800);
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-brand-500);
+    background: var(--color-brand-50);
+  }
+  .surface-hover:hover {
+    border-color: #94a3b8;
+    box-shadow: var(--shadow-raised);
+  }
 }
 
 .font-latin {
@@ -174,8 +183,7 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Prevent iOS Safari auto-zoom on form fields in Home Screen PWA mode */
-@media (max-width: 767px) {
+@media (pointer: coarse) {
   input[type='text'],
   input[type='number'],
   input[type='search'],
@@ -188,24 +196,10 @@
   }
 }
 
-@keyframes drift-gentle {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -10px, 0);
-  }
-}
-
-.animate-drift-gentle {
-  animation: drift-gentle 11s ease-in-out infinite;
-}
-
 input[type='range'].horizon-range {
   -webkit-appearance: none;
   appearance: none;
-  background: #dce3ee;
+  background: #d3deee;
   height: 6px;
   border-radius: 9999px;
   outline: none;
@@ -217,20 +211,20 @@ input[type='range'].horizon-range::-webkit-slider-thumb {
   height: 22px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 2.5px solid var(--color-brand-600);
+  border: 2.5px solid var(--color-brand-700);
   cursor: pointer;
-  box-shadow: var(--shadow-raised);
-  transition: transform 0.15s ease;
+  box-shadow: var(--shadow-card);
+  transition: transform 140ms var(--ease-out);
 }
-input[type='range'].horizon-range::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
+input[type='range'].horizon-range::-webkit-slider-thumb:active {
+  transform: scale(1.12);
 }
 input[type='range'].horizon-range::-moz-range-thumb {
   width: 22px;
   height: 22px;
   border-radius: 9999px;
   background: #ffffff;
-  border: 2.5px solid var(--color-brand-600);
+  border: 2.5px solid var(--color-brand-700);
   cursor: pointer;
 }
 

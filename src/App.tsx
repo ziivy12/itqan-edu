@@ -13,7 +13,8 @@ import {
 import { CartCheckoutDrawer } from './components/CartCheckoutDrawer.tsx'
 import { DesignServiceView } from './components/DesignServiceView.tsx'
 import { FreeToolsView } from './components/FreeToolsView.tsx'
-import { CelebrationBurst, HorizonBackdrop } from './components/HorizonMotion.tsx'
+import { CelebrationBurst } from './components/HorizonMotion.tsx'
+import { LazyAtelierBackdrop } from './components/LazyAtelierBackdrop.tsx'
 import { LogoMark } from './components/LogoMark.tsx'
 import { OwnerStudioView } from './components/OwnerStudioView.tsx'
 import { PwaInstallModal, type BeforeInstallPromptEvent } from './components/PwaInstallModal.tsx'
@@ -236,44 +237,75 @@ export default function App() {
 
   const navItems: { id: TabId; labelAr: string; labelEn: string; icon: typeof Store }[] = [
     { id: 'store', labelAr: 'المتجر', labelEn: 'Store', icon: Store },
-    { id: 'tutoring', labelAr: 'حصص المراجعة', labelEn: 'Tutoring', icon: BookOpen },
-    { id: 'design', labelAr: 'خدمة التصميم', labelEn: 'Design', icon: Palette },
+    { id: 'tutoring', labelAr: 'الحصص', labelEn: 'Tutoring', icon: BookOpen },
+    { id: 'design', labelAr: 'التصميم', labelEn: 'Design', icon: Palette },
     { id: 'tools', labelAr: 'أدوات مجانية', labelEn: 'Free Tools', icon: Calculator },
     { id: 'owner', labelAr: 'لوحة المالك', labelEn: 'Owner', icon: Settings2 },
   ]
 
   return (
     <div className="min-h-dvh flex flex-col text-ink relative isolate">
-      <HorizonBackdrop />
+      {/* Real Lazy-Loaded 3D Three.js Sunlit Porcelain & Sapphire Geometric Atelier Scene */}
+      <LazyAtelierBackdrop />
       <CelebrationBurst burstKey={burstKey} />
 
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/90 pt-safe no-print">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <LogoMark className="w-9 h-9 shrink-0" />
+      {/* Floating Capsule Top Dock */}
+      <header className="sticky top-0 z-30 pt-safe no-print px-3 sm:px-6 pt-2.5 sm:pt-4">
+        <div className="max-w-6xl mx-auto rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200/85 shadow-card px-3.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <LogoMark className="w-8 h-8 sm:w-9 sm:h-9 shrink-0" />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-base sm:text-lg tracking-tight text-ink truncate">
-                  {ar ? state.profile.storeNameAr : state.profile.storeNameEn}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 truncate hidden sm:block">
-                {ar ? state.profile.specialtyAr : state.profile.specialtyEn}
-              </p>
+              <span className="font-bold text-sm sm:text-base tracking-tight text-ink block truncate">
+                {ar ? state.profile.storeNameAr : state.profile.storeNameEn}
+              </span>
+              <span className="text-[10px] text-brand-700 font-semibold hidden sm:block">
+                {ar ? 'موارد المناهج العمانية' : 'OMAN DIGITAL EDUCATION'}
+              </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Centered Desktop Pill Navigation */}
+          <nav
+            aria-label={ar ? 'التنقل الرئيسي' : 'Primary Navigation'}
+            className="hidden md:flex items-center gap-0.5 rounded-xl bg-slate-100/80 p-1 border border-slate-200/70"
+          >
+            {navItems.map((item) => {
+              const Icon = item.icon
+              const active = activeTab === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    active ? 'text-white' : 'text-slate-600 hover:text-ink'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="itqan-pill-nav"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-lg bg-brand-700"
+                    />
+                  )}
+                  <Icon className="w-3.5 h-3.5 relative z-10" />
+                  <span className="relative z-10">{ar ? item.labelAr : item.labelEn}</span>
+                </button>
+              )
+            })}
+          </nav>
+
+          {/* Header Actions */}
+          <div className="flex items-center gap-1.5 shrink-0">
             {!isStandalone && (
               <button
                 type="button"
                 onClick={() => setInstallOpen(true)}
-                className="btn-secondary px-2.5 sm:px-3 py-2 text-xs"
+                className="btn-secondary px-2.5 py-2 text-xs"
                 title={ar ? 'تثبيت على شاشة الآيفون' : 'Add to Home Screen'}
               >
                 <Smartphone className="w-4 h-4 text-brand-700" />
-                <span className="hidden md:inline">{ar ? 'تثبيت كتطبيق' : 'Install App'}</span>
               </button>
             )}
 
@@ -308,51 +340,17 @@ export default function App() {
             </button>
           </div>
         </div>
-
-        {/* Desktop Animated Underline Navigation */}
-        <nav
-          aria-label={ar ? 'التنقل الرئيسي' : 'Primary Navigation'}
-          className="hidden md:block border-t border-slate-100 bg-white/95"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-1">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const active = activeTab === item.id
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
-                    active ? 'text-brand-700' : 'text-slate-600 hover:text-ink'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{ar ? item.labelAr : item.labelEn}</span>
-                  {active && (
-                    <motion.span
-                      layoutId="itqan-desktop-tab"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute bottom-0 inset-x-2 h-0.5 rounded-full bg-brand-700"
-                    />
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </nav>
       </header>
 
-      {/* Main Content with Smooth Animated View Transitions */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-24 md:pb-12">
+      {/* Main Content */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 pb-24 md:pb-12">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
           >
             {activeTab === 'store' && (
               <StoreView
@@ -394,8 +392,8 @@ export default function App() {
       </main>
 
       {/* Desktop Footer */}
-      <footer className="hidden md:block border-t border-slate-200 bg-white/95 mt-auto no-print">
-        <div className="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <footer className="hidden md:block border-t border-slate-200/80 bg-white/85 backdrop-blur-md mt-auto no-print">
+        <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2.5">
             <LogoMark className="w-6 h-6" />
             <span className="font-semibold text-ink">
@@ -426,10 +424,10 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Native iOS-Style Bottom Tab Bar on Mobile */}
+      {/* Native iOS Frosted Bottom Tab Bar */}
       <nav
         aria-label={ar ? 'شريط التطبيق السفلي' : 'Mobile App Navigation'}
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe no-print"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur-lg border-t border-slate-200/90 pb-safe no-print"
       >
         <div className="grid grid-cols-5 h-16">
           {navItems.map((item) => {
@@ -445,12 +443,10 @@ export default function App() {
                   active ? 'text-brand-700' : 'text-slate-500'
                 }`}
               >
-                <span className={`px-3 py-1 rounded-full transition-colors ${active ? 'bg-brand-50 text-brand-700' : ''}`}>
+                <span className={`px-3 py-1 rounded-full ${active ? 'bg-brand-100 text-brand-800' : ''}`}>
                   <Icon className="w-4 h-4" />
                 </span>
-                <span className="truncate max-w-full px-1">
-                  {ar ? item.labelAr : item.labelEn}
-                </span>
+                <span className="truncate max-w-full px-1">{ar ? item.labelAr : item.labelEn}</span>
               </button>
             )
           })}
@@ -486,9 +482,10 @@ export default function App() {
         {toast && (
           <motion.div
             role="status"
-            initial={{ opacity: 0, y: -14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
             className="fixed top-20 inset-x-4 z-50 flex justify-center pointer-events-none"
           >
             <div className="pointer-events-auto rounded-xl bg-ink text-white px-4 py-2.5 text-xs sm:text-sm font-semibold shadow-float max-w-md text-center">
